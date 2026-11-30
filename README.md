@@ -36,7 +36,18 @@ Rust ile Windows için geliştirilmiş, sistem kaynaklarını neredeyse hiç tü
 
 ---
 
-## Kurulum ve Derleme
+## Hızlı Başlangıç (Kurulumsuz Kullanım)
+
+Herhangi bir şey derlemenize veya kurmanıza gerek yoktur:
+
+1. [Releases](https://github.com/hakanbecer/namaz-vakti/releases/latest) sayfasından en son `namazvakti-windows-x64.zip` veya `namazvakti.exe` dosyasını indirin.
+2. `namazvakti.exe` dosyasına çift tıklayarak çalıştırın.
+3. Ekranınızın sağ alt köşesinde vakit widget'ı hemen belirecektir.
+4. Sağ tıklayarak şehri değiştirebilir veya Windows ile birlikte otomatik açılmasını sağlayabilirsiniz.
+
+---
+
+## Kaynak Koddan Derleme
 
 ### Gereksinimler
 - Windows 10 / 11
