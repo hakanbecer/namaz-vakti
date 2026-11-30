@@ -34,7 +34,8 @@ impl Config {
         if path.exists() {
             let content = std::fs::read_to_string(path)
                 .map_err(|e| format!("Config okuma hatası: {}", e))?;
-            let cfg: Config = serde_json::from_str(&content)
+            let content = content.trim_start_matches('\u{feff}');
+            let cfg: Config = serde_json::from_str(content)
                 .map_err(|e| format!("Bozuk config.json formatı: {}", e))?;
             Ok(cfg)
         } else {

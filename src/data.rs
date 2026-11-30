@@ -331,8 +331,17 @@ impl PrayerApiClient for AladhanClient {
             ALADHAN_BASE_URL, city, country, METHOD_DIYANET, month, year
         );
 
-        let resp = ureq::get(&url)
+        let tls_connector = std::sync::Arc::new(
+            ureq::native_tls::TlsConnector::new()
+                .map_err(|e| DataError::Network(format!("TLS başlatılamadı: {}", e)))?,
+        );
+        let agent = ureq::builder()
+            .tls_connector(tls_connector)
             .timeout(self.timeout)
+            .build();
+
+        let resp = agent
+            .get(&url)
             .call()
             .map_err(|e| DataError::Network(format!("Ağ isteği başarısız (URL: {}): {}", url, e)))?;
 
@@ -361,7 +370,8 @@ impl CacheData {
 
     pub fn load_from_file(path: &Path) -> Result<Self, DataError> {
         let content = std::fs::read_to_string(path)?;
-        let data: CacheData = serde_json::from_str(&content)
+        let content = content.trim_start_matches('\u{feff}');
+        let data: CacheData = serde_json::from_str(content)
             .map_err(|e| DataError::Json(format!("Bozuk cache.json: {}", e)))?;
         Ok(data)
     }
@@ -540,6 +550,9 @@ impl<C: PrayerApiClient> DataManager<C> {
                     (cache.get_day(&today_str), cache.get_day(&tomorrow_str))
                 {
                     Ok((dt_today, dt_tomorrow))
+                } else if let Some(dt_today) = cache.get_day(&today_str) {
+                    // Ay sonu geçişinde internet yoksa bile bugünün vakitlerini göstermeye devam et (fallback)
+                    Ok((dt_today, dt_today))
                 } else {
                     // Cache de yoksa anlamlı hata dön (panic yok)
                     Err(DataError::NoNetworkAndNoCache(format!(
